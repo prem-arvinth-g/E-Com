@@ -1,0 +1,260 @@
+{% extends "./layouts/main.html" %}
+{% load static %}
+
+{% block title %}FlashMart | Create Account{% endblock title %}
+
+{% block content %}
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<style>
+.auth-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 28px;
+}
+
+
+.auth-card h1 {
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.auth-subtitle {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+input {
+  width: 100%;
+  height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid #a6a6a6;
+  border-radius: 4px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #f3a847;
+  box-shadow: 0 0 0 2px rgba(243,168,71,0.35);
+}
+
+
+.password-field {
+  position: relative;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #000;
+}
+
+.toggle-password i {
+  font-size: 18px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.toggle-password.active i {
+  transform: scale(0.9);
+  opacity: 0.85;
+}
+
+.form-messages .alert { padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; }
+.form-messages .alert-success { background: #e6ffed; color: #125a2a; border: 1px solid #b6f0be; }
+.form-messages .alert-error {
+  background: #fff1f0;
+  color: #b12704;
+  border: 1px solid rgba(177,39,4,0.12);
+}
+
+.password-strength {
+  height: 6px;
+  background: #eee;
+  border-radius: 3px;
+  margin-top: 6px;
+}
+
+.strength-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.strength-bar.weak { width: 33%; background: #d9534f; }
+.strength-bar.medium { width: 66%; background: #f0ad4e; }
+.strength-bar.strong { width: 100%; background: #5cb85c; }
+
+
+.btn-primary {
+  width: 100%;
+  height: 44px;
+  margin-top: 12px;
+  background: #ffd814;
+  border: 1px solid #fcd200;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #f7ca00;
+}
+
+
+.auth-footer {
+  margin-top: 20px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-footer a {
+  color: #0066c0;
+  text-decoration: none;
+}
+
+.helptext {
+  font-size: 12px;
+  color: #666;
+}
+</style>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <h1 >Create your account</h1>
+    <p class="auth-subtitle">Join FlashMart for a better shopping experience</p>
+
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group">
+        {{ form.username.label_tag }}
+        {{ form.username }}
+        <small class="helptext">{{ form.username.help_text }}</small>
+        {% if form.username.errors %}
+          <div class="helptext" style="color:#b12704;">{{ form.username.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        {{ form.email.label_tag }}
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="helptext" style="color:#b12704;">{{ form.email.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        {{ form.password1.label_tag }}
+        <div class="password-field">
+          {{ form.password1 }}
+          <span class="toggle-password" data-target="id_password1">
+            <i class="bi bi-eye-fill"></i>
+          </span>
+        </div>
+
+        <div class="password-strength">
+          <div class="strength-bar"></div>
+        </div>
+
+        <small class="helptext">{{ form.password1.help_text }}</small>
+        {% if form.password1.errors %}
+          <div class="helptext" style="color:#b12704;">{{ form.password1.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        {{ form.password2.label_tag }}
+        <div class="password-field">
+          {{ form.password2 }}
+          <span class="toggle-password" data-target="id_password2">
+            <i class="bi bi-eye-fill"></i>
+          </span>
+        </div>
+        {% if form.password2.errors %}
+          <div class="helptext" style="color:#b12704;">{{ form.password2.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn-primary">
+        Create Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account?
+      <a href="{% url 'login' %}">Sign in</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.querySelectorAll(".toggle-password").forEach(toggle => {
+  toggle.addEventListener("click", () => {
+    const input = document.getElementById(toggle.dataset.target);
+    const icon = toggle.querySelector("i");
+
+    const isPassword = input.type === "password";
+    input.type = isPassword ? "text" : "password";
+
+    icon.classList.toggle("bi-eye-fill", !isPassword);
+    icon.classList.toggle("bi-eye-slash-fill", isPassword);
+
+    toggle.classList.toggle("active");
+  });
+});
+
+
+const pwd = document.getElementById("id_password1");
+const bar = document.querySelector(".strength-bar");
+
+if (pwd) {
+  pwd.addEventListener("input", () => {
+    let s = 0;
+    if (pwd.value.length >= 8) s++;
+    if (/[A-Z]/.test(pwd.value)) s++;
+    if (/[0-9]/.test(pwd.value)) s++;
+    if (/[^A-Za-z0-9]/.test(pwd.value)) s++;
+
+    bar.className = "strength-bar";
+    if (s <= 1) bar.classList.add("weak");
+    else if (s === 2) bar.classList.add("medium");
+    else bar.classList.add("strong");
+  });
+}
+</script>
+
+{% endblock content %}

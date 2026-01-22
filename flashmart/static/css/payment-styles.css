@@ -1,0 +1,522 @@
+/* Enhanced Payment System Styles */
+/* Add this to flashmart/static/css/style.css or create new payment-specific styles */
+
+:root {
+    --primary-color: #0066c0;
+    --secondary-color: #ffc220;
+    --danger-color: #b12704;
+    --success-color: #179952;
+    --text-dark: #131921;
+    --text-gray: #666;
+    --bg-light: #f5f5f5;
+    --border-color: #ddd;
+}
+
+/* Payment Page Styles */
+.payment-container {
+    background-color: #f5f5f5;
+    min-height: 100vh;
+    padding: 30px 0;
+}
+
+.progress-step {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+
+.progress-step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.progress-step-number.completed {
+    background-color: var(--success-color);
+}
+
+.progress-step-number.inactive {
+    background-color: #ccc;
+    color: #666;
+}
+
+/* Card Styles */
+.payment-card {
+    background-color: white;
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.payment-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--secondary-color);
+    padding-bottom: 15px;
+}
+
+.payment-card-header i {
+    font-size: 24px;
+    color: var(--primary-color);
+}
+
+.payment-card-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+/* Address Selection */
+.address-option {
+    border: 2px solid var(--border-color);
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.address-option:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(0, 102, 192, 0.1);
+}
+
+.address-option input[type="radio"]:checked + div {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* Payment Method Grid */
+.payment-methods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.payment-method-option {
+    cursor: pointer;
+    border: 2px solid var(--border-color);
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    transition: all 0.3s ease;
+    background-color: #f9f9f9;
+}
+
+.payment-method-option:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(0, 102, 192, 0.1);
+    transform: translateY(-2px);
+}
+
+.payment-method-option input[type="radio"] {
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+.payment-method-option i {
+    font-size: 32px;
+    color: var(--primary-color);
+    display: block;
+    margin: 10px 0;
+}
+
+.payment-method-option span {
+    font-weight: 500;
+    color: var(--text-dark);
+    display: block;
+    font-size: 13px;
+}
+
+/* Form Inputs */
+.form-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 102, 192, 0.1);
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-dark);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* Order Summary Sidebar */
+.order-summary {
+    background-color: white;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 20px;
+}
+
+.order-summary-header {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    color: var(--text-dark);
+    font-weight: 600;
+    border-bottom: 2px solid var(--secondary-color);
+    padding-bottom: 15px;
+}
+
+.price-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.price-item .label {
+    color: var(--text-gray);
+}
+
+.price-item .value {
+    color: var(--text-dark);
+}
+
+.price-item.total {
+    padding: 15px 0;
+    border-bottom: none;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.price-item.total .value {
+    color: var(--danger-color);
+}
+
+/* Primary Button */
+.btn-primary {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--secondary-color);
+    border: none;
+    border-radius: 4px;
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #f0ad00;
+    box-shadow: 0 4px 12px rgba(255, 194, 32, 0.3);
+}
+
+.btn-primary:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Secondary Button */
+.btn-secondary {
+    width: 100%;
+    padding: 10px;
+    color: var(--primary-color);
+    text-decoration: none;
+    border: 1px solid var(--primary-color);
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background-color: transparent;
+}
+
+.btn-secondary:hover {
+    background-color: #eef7ff;
+}
+
+/* Security Box */
+.security-box {
+    background-color: #eef7ff;
+    border-left: 4px solid var(--primary-color);
+    padding: 15px;
+    border-radius: 4px;
+    margin-top: 20px;
+}
+
+.security-box p {
+    margin: 0;
+    color: var(--primary-color);
+    font-size: 13px;
+}
+
+.security-badge {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--text-gray);
+}
+
+.security-badge i {
+    color: var(--success-color);
+}
+
+/* Success Message */
+.success-message {
+    background-color: #f0fdf4;
+    border-left: 4px solid var(--success-color);
+    padding: 20px;
+    border-radius: 4px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.success-message i {
+    font-size: 64px;
+    color: var(--success-color);
+    display: block;
+    margin-bottom: 20px;
+}
+
+.success-message h1 {
+    color: var(--text-dark);
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+}
+
+.success-message p {
+    color: var(--text-gray);
+    font-size: 16px;
+    margin: 0;
+}
+
+/* Order Items */
+.order-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+    align-items: flex-start;
+}
+
+.order-item-image {
+    width: 100px;
+    height: 100px;
+    background-color: var(--bg-light);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.order-item-image img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.order-item-details {
+    flex: 1;
+}
+
+.order-item-name {
+    margin: 0;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.order-item-price {
+    margin: 0;
+    color: var(--danger-color);
+    font-weight: 700;
+    font-size: 18px;
+}
+
+/* Tab Navigation */
+.tab-nav {
+    display: flex;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 20px;
+}
+
+.tab-nav-item {
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-gray);
+    font-weight: 500;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+.tab-nav-item.active {
+    color: var(--primary-color);
+}
+
+.tab-nav-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--primary-color);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .payment-methods-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .order-summary {
+        position: static;
+        margin-top: 30px;
+    }
+
+    .payment-card {
+        padding: 15px;
+    }
+
+    .order-item {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .order-item-image {
+        width: 80px;
+        height: 80px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        font-size: 14px;
+        padding: 10px;
+    }
+}
+
+/* Animations */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.payment-card {
+    animation: slideIn 0.3s ease;
+}
+
+/* Loading State */
+.loading {
+    position: relative;
+    color: transparent;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Tooltip */
+.tooltip {
+    position: relative;
+    cursor: help;
+    border-bottom: 1px dotted var(--primary-color);
+}
+
+.tooltip::hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--text-dark);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-size: 12px;
+    z-index: 100;
+}
+
+/* Validation Styles */
+.form-input.error {
+    border-color: var(--danger-color);
+    background-color: #fff5f5;
+}
+
+.error-message {
+    color: var(--danger-color);
+    font-size: 12px;
+    margin-top: 5px;
+    display: block;
+}
+
+.success-input {
+    border-color: var(--success-color);
+    background-color: #f0fdf4;
+}
+
+/* Print Styles */
+@media print {
+    .payment-card {
+        box-shadow: none;
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        display: none;
+    }
+
+    .order-summary {
+        position: static;
+        border: 1px solid var(--border-color);
+    }
+}

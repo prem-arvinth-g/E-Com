@@ -1,0 +1,375 @@
+{% extends "./layouts/main.html" %}
+{% load static %}
+
+{% block title %}My Account - FlashMart{% endblock title %}
+
+{% block content %}
+
+<style>
+.profile-wrapper {
+  background: #f5f5f5;
+  min-height: calc(100vh - 56px);
+  padding: 20px 0;
+}
+
+.profile-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+
+.profile-header {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 32px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.profile-header-info h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #111;
+}
+
+.profile-header-info p {
+  margin: 4px 0;
+  color: #555;
+  font-size: 14px;
+}
+
+.profile-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.profile-card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 20px;
+}
+
+.profile-card h2 {
+  font-size: 18px;
+  color: #111;
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #ffd814;
+}
+
+.profile-field {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.profile-field:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.profile-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.profile-value {
+  font-size: 16px;
+  color: #111;
+  word-break: break-word;
+}
+
+.profile-value a {
+  color: #0066c0;
+  text-decoration: none;
+}
+
+.profile-value a:hover {
+  color: #c45500;
+  text-decoration: underline;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+}
+
+.btn-edit {
+  background: #ffd814;
+  border: 1px solid #fcd200;
+  color: #111;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.2s;
+}
+
+.btn-edit:hover {
+  background: #f7ca00;
+}
+
+.btn-danger {
+  background: #fff;
+  border: 1px solid #d5d5d5;
+  color: #c45500;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s;
+}
+
+.btn-danger:hover {
+  background: #fff1e6;
+  border-color: #c45500;
+}
+
+.account-info {
+  grid-column: span 2;
+}
+
+.member-badge {
+  background: #e6f3ff;
+  border-left: 4px solid #0066c0;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #0066c0;
+}
+
+@media (max-width: 768px) {
+  .profile-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .account-info {
+    grid-column: span 1;
+  }
+  
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .profile-header-info h1 {
+    font-size: 24px;
+  }
+}
+</style>
+
+<div class="profile-wrapper">
+  <div class="profile-container">
+    
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-avatar">
+        {{ user.username|first|upper }}
+      </div>
+      <div class="profile-header-info">
+        <h1>Hello, {{ user.first_name|default:user.username }}! </h1>
+        <p>Welcome to your FlashMart account</p>
+        <p style="color:#146eb4; font-weight:500;">Member since {{ member_since }}</p>
+      </div>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="profile-content">
+      
+      <!-- Account Information -->
+      <div class="profile-card account-info">
+        <h2> Account Information</h2>
+        
+        <div class="member-badge">
+          ✓ You're a verified FlashMart member since <strong>{{ date_joined }}</strong>
+        </div>
+        
+        <div class="profile-field">
+          <div class="profile-label">Username</div>
+          <div class="profile-value">{{ username }}</div>
+        </div>
+        
+        <div class="profile-field">
+          <div class="profile-label">Full Name</div>
+          <div class="profile-value">{{ full_name }}</div>
+        </div>
+        
+        <div class="profile-field">
+          <div class="profile-label">Email Address</div>
+          <div class="profile-value">{{ email }}</div>
+        </div>
+        
+        <div class="btn-group">
+          <a href="#" class="btn-edit"> Edit Profile</a>
+          <a href="#" class="btn-edit"> Change Password</a>
+        </div>
+      </div>
+
+      <!-- Shopping Cart Summary -->
+      <div class="profile-card">
+        <h2> 🛒 Shopping Cart</h2>
+
+        {% if cart_items %}
+          <div class="profile-field">
+            <div class="profile-label">Items in Cart: {{ total_items }}</div>
+            <div class="profile-value">
+              <div style="background-color: #f5f5f5; padding: 12px; border-radius: 4px; margin-bottom: 12px;">
+                {% for item in cart_items %}
+                  <div style="padding: 12px 0; border-bottom: 1px solid #eee; display: flex; gap: 12px; align-items: center;">
+                    <a href="{% url 'product_detail' item.product.id %}" style="display:block; width:80px; height:80px; background:#fff; border:1px solid #eee; border-radius:6px; overflow:hidden; flex-shrink:0;">
+                      {% if item.product.prodect_image %}
+                        <img src="{{ item.product.prodect_image.url }}" alt="{{ item.product.name }}" style="width:100%; height:100%; object-fit:contain; display:block;">
+                      {% endif %}
+                    </a>
+                    <div style="flex:1; min-width:0;">
+                      <a href="{% url 'product_detail' item.product.id %}" style="color:#131921; font-weight:600; text-decoration:none; display:block; margin-bottom:6px; white-space:normal; overflow:hidden; text-overflow:ellipsis;">{{ item.product.name }}</a>
+                      <div style="color:#666; font-size:13px;">Vendor: {{ item.product.vendor }}</div>
+                      <div style="margin-top:6px; color:#666; font-size:13px;">Qty: {{ item.quantity }} × ₹{{ item.product.selling_prize }}</div>
+                    </div>
+                    <div style="text-align:right; font-weight:700; color:#b12704; min-width:90px;">₹{{ item.get_item_total }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+              <div style="background-color: #e6f3ff; padding: 12px; border-radius: 4px; border-left: 4px solid #0066c0; margin-bottom: 12px;">
+                <div style="font-weight: 600; color: #0066c0;">Cart Total: <span style="color: #b12704;">₹{{ cart.get_total_price }}</span></div>
+              </div>
+              <a href="{% url 'cart' %}" style="display:inline-block; background-color: #ffd814; color: #111; padding: 8px 16px; border-radius: 4px; text-decoration: none; font-weight: 500; margin-right: 8px;">View Cart</a>
+              <a href="{% url 'home' %}" style="display:inline-block; color: #0066c0; text-decoration: none;">Continue Shopping →</a>
+            </div>
+          </div>
+        {% else %}
+          <div class="profile-field">
+            <div class="profile-label">Your Cart</div>
+            <div class="profile-value">
+              <p style="margin:0; color:#555;">Your cart is empty.</p>
+              <a href="{% url 'home' %}" style="display:inline-block; margin-top:8px;">Start Shopping →</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Your Orders -->
+      <div class="profile-card">
+        <h2> Your Orders</h2>
+        
+        <div class="profile-field">
+          <div class="profile-label">Recent Orders</div>
+          <div class="profile-value">
+            <p style="margin:0; color:#555;">You have no recent orders.</p>
+            <a href="{% url 'home' %}" style="display:inline-block; margin-top:8px;">Continue Shopping →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Preferences -->
+      <div class="profile-card">
+        <h2>⚙️ Preferences</h2>
+        
+        <div class="profile-field">
+          <div class="profile-label">Default Language</div>
+          <div class="profile-value">English (US)</div>
+        </div>
+        
+        <div class="profile-field">
+          <div class="profile-label">Currency</div>
+          <div class="profile-value">USD ($)</div>
+        </div>
+        
+        <div class="profile-field">
+          <div class="profile-label">Two-Factor Authentication</div>
+          <div class="profile-value">
+            <span style="color:#666;">Not enabled</span><br>
+            <a href="#" style="display:inline-block; margin-top:8px;">Enable 2FA →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manage Addresses -->
+      <div class="profile-card">
+        <h2> Addresses</h2>
+        
+        <div class="profile-field">
+          <div class="profile-label">Saved Addresses</div>
+          <div class="profile-value">
+            <p style="margin:0; color:#555;">No addresses saved yet.</p>
+            <a href="#" style="display:inline-block; margin-top:8px;">Add Address →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Security -->
+      <div class="profile-card">
+        <h2> Security</h2>
+        
+        <div class="profile-field">
+          <div class="profile-label">Last Login</div>
+          <div class="profile-value">Today</div>
+        </div>
+        
+        <div class="profile-field">
+          <div class="profile-label">Account Status</div>
+          <div class="profile-value" style="color:#108000;">✓ Active & Verified</div>
+        </div>
+        
+        <div class="btn-group">
+          <a href="{% url 'logout' %}" class="btn-danger">🚪 Sign Out</a>
+        </div>
+      </div>
+
+      <!-- Additional Actions -->
+      <div class="profile-card">
+        <h2> Quick Links</h2>
+        
+        <div class="profile-field">
+          <a href="{% url 'home' %}" style="display:block; margin-bottom:10px; color:#0066c0; text-decoration:none;">
+            🛍️ Continue Shopping
+          </a>
+          <a href="#" style="display:block; margin-bottom:10px; color:#0066c0; text-decoration:none;">
+            💬 Contact Support
+          </a>
+          <a href="#" style="display:block; color:#0066c0; text-decoration:none;">
+            ❓ FAQ & Help
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+{% endblock content %}

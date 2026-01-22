@@ -1,0 +1,397 @@
+{% extends "./layouts/main.html" %}
+{% load static %}
+
+{% block title %}
+FlashMart | Secure Checkout
+{% endblock title %}
+
+{% block content %}
+<div style="background-color: #f5f5f5; min-height: 100vh; padding: 30px 0;">
+  <div style="max-width: 1400px; margin: 0 auto; padding: 0 20px;">
+    
+    <!-- Progress Bar -->
+    <div style="margin-bottom: 40px;">
+      <div style="display: flex; gap: 0; align-items: center; justify-content: space-between; max-width: 600px;">
+        <div style="display: flex; align-items: center; flex: 1;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #0066c0; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;">1</div>
+          <div style="flex: 1; height: 2px; background-color: #0066c0; margin: 0 10px;"></div>
+        </div>
+        <div style="display: flex; align-items: center; flex: 1;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #0066c0; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;">2</div>
+          <div style="flex: 1; height: 2px; background-color: #0066c0; margin: 0 10px;"></div>
+        </div>
+        <div style="display: flex; align-items: center; flex: 1;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #0066c0; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;">3</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0; align-items: center; justify-content: space-between; max-width: 600px; margin-top: 10px; font-size: 12px; color: #666;">
+        <span><strong>Checkout</strong></span>
+        <span><strong>Delivery</strong></span>
+        <span><strong style="color: #0066c0;">Payment</strong></span>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Main Payment Content -->
+      <div class="col-lg-8">
+        
+        <!-- Delivery Address Section -->
+        <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">
+            <i class="bi bi-geo-alt-fill" style="font-size: 24px; color: #0066c0;"></i>
+            <h2 style="margin: 0; font-size: 20px; color: #131921; font-weight: 600;">Delivery Address</h2>
+          </div>
+          
+          {% if shipping_address %}
+            <div style="background-color: #f5f5f5; padding: 15px; border-radius: 4px; border-left: 4px solid #0066c0; margin-bottom: 15px;">
+              <p style="margin: 0; font-weight: 600; color: #131921;">{{ shipping_address.full_name }}</p>
+              <p style="margin: 5px 0; color: #666; font-size: 14px;">{{ shipping_address.street }}, {{ shipping_address.city }}, {{ shipping_address.state }} {{ shipping_address.postal_code }}</p>
+              <p style="margin: 5px 0; color: #666; font-size: 14px;">Phone: {{ shipping_address.phone }}</p>
+            </div>
+            <a href="{% url 'checkout' %}" style="color: #c45500; text-decoration: none; font-size: 14px; cursor: pointer;">
+              <i class="bi bi-pencil"></i> Change Address
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- Order Items Review -->
+        <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">
+            <i class="bi bi-bag-check-fill" style="font-size: 24px; color: #0066c0;"></i>
+            <h2 style="margin: 0; font-size: 20px; color: #131921; font-weight: 600;">Order Review</h2>
+          </div>
+          
+          {% for item in cart_items %}
+          <div style="display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #eee; align-items: center;">
+            <div style="width: 100px; height: 100px; background-color: #f5f5f5; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              {% if item.product.prodect_image %}
+                <img src="{{ item.product.prodect_image.url }}" alt="{{ item.product.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+              {% else %}
+                <i class="bi bi-image" style="font-size: 40px; color: #ccc;"></i>
+              {% endif %}
+            </div>
+            
+            <div style="flex: 1;">
+              <p style="margin: 0; color: #0066c0; font-size: 12px;">{{ item.product.category.name }}</p>
+              <p style="margin: 5px 0; font-weight: 500; color: #131921;">{{ item.product.name }}</p>
+              <p style="margin: 5px 0; color: #666; font-size: 13px;">Seller: {{ item.product.vendor }}</p>
+              <p style="margin: 5px 0; color: #666; font-size: 13px;">Qty: {{ item.quantity }}</p>
+            </div>
+            
+            <div style="text-align: right;">
+              <p style="margin: 0; color: #b12704; font-weight: 700; font-size: 18px;">₹{{ item.get_item_total }}</p>
+              <p style="margin: 5px 0; color: #999; text-decoration: line-through; font-size: 13px;">₹{{ item.product.original_prize }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Payment Method Section -->
+        <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">
+            <i class="bi bi-credit-card-fill" style="font-size: 24px; color: #0066c0;"></i>
+            <h2 style="margin: 0; font-size: 20px; color: #131921; font-weight: 600;">Select Payment Method</h2>
+          </div>
+          
+          <div id="paymentMethodsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+            
+            <!-- Credit/Debit Card -->
+            <label style="cursor: pointer; border: 2px solid #ddd; padding: 15px; border-radius: 8px; text-align: center; transition: all 0.3s; background-color: #f9f9f9;" 
+                   onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                   onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+              <input type="radio" name="payment_method" value="credit_card" style="margin-right: 8px; cursor: pointer;">
+              <i class="bi bi-credit-card" style="font-size: 32px; color: #0066c0; display: block; margin: 10px 0;"></i>
+              <span style="font-weight: 500; color: #131921; display: block; font-size: 13px;">Credit Card</span>
+            </label>
+            
+            <!-- Debit Card -->
+            <label style="cursor: pointer; border: 2px solid #ddd; padding: 15px; border-radius: 8px; text-align: center; transition: all 0.3s; background-color: #f9f9f9;" 
+                   onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                   onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+              <input type="radio" name="payment_method" value="debit_card" style="margin-right: 8px; cursor: pointer;">
+              <i class="bi bi-credit-card" style="font-size: 32px; color: #0066c0; display: block; margin: 10px 0;"></i>
+              <span style="font-weight: 500; color: #131921; display: block; font-size: 13px;">Debit Card</span>
+            </label>
+            
+            <!-- UPI -->
+            <label style="cursor: pointer; border: 2px solid #ddd; padding: 15px; border-radius: 8px; text-align: center; transition: all 0.3s; background-color: #f9f9f9;" 
+                   onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                   onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+              <input type="radio" name="payment_method" value="upi" style="margin-right: 8px; cursor: pointer;">
+              <i class="bi bi-phone" style="font-size: 32px; color: #0066c0; display: block; margin: 10px 0;"></i>
+              <span style="font-weight: 500; color: #131921; display: block; font-size: 13px;">UPI</span>
+            </label>
+            
+            <!-- Net Banking -->
+            <label style="cursor: pointer; border: 2px solid #ddd; padding: 15px; border-radius: 8px; text-align: center; transition: all 0.3s; background-color: #f9f9f9;" 
+                   onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                   onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+              <input type="radio" name="payment_method" value="netbanking" style="margin-right: 8px; cursor: pointer;">
+              <i class="bi bi-bank" style="font-size: 32px; color: #0066c0; display: block; margin: 10px 0;"></i>
+              <span style="font-weight: 500; color: #131921; display: block; font-size: 13px;">Net Banking</span>
+            </label>
+            
+            <!-- Digital Wallet -->
+            <label style="cursor: pointer; border: 2px solid #ddd; padding: 15px; border-radius: 8px; text-align: center; transition: all 0.3s; background-color: #f9f9f9;" 
+                   onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                   onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+              <input type="radio" name="payment_method" value="wallet" style="margin-right: 8px; cursor: pointer;">
+              <i class="bi bi-wallet2" style="font-size: 32px; color: #0066c0; display: block; margin: 10px 0;"></i>
+              <span style="font-weight: 500; color: #131921; display: block; font-size: 13px;">Wallet</span>
+            </label>
+            
+            <!-- Cash on Delivery -->
+            <label style="cursor: pointer; border: 2px solid #ddd; padding: 15px; border-radius: 8px; text-align: center; transition: all 0.3s; background-color: #f9f9f9;" 
+                   onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                   onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+              <input type="radio" name="payment_method" value="cod" style="margin-right: 8px; cursor: pointer;">
+              <i class="bi bi-cash-coin" style="font-size: 32px; color: #0066c0; display: block; margin: 10px 0;"></i>
+              <span style="font-weight: 500; color: #131921; display: block; font-size: 13px;">Cash on Delivery</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Card Details (Dynamic) -->
+        <div id="cardDetailsContainer" style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: none;">
+          <h3 style="margin: 0 0 20px 0; font-size: 16px; color: #131921; font-weight: 600;">Card Details</h3>
+          
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">Cardholder Name</label>
+            <input type="text" id="cardholderName" placeholder="Enter cardholder name" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+          </div>
+          
+          <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">Card Number</label>
+            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+            <div>
+              <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">Expiry Date</label>
+              <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">CVV</label>
+              <input type="text" id="cvv" placeholder="123" maxlength="4" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+            </div>
+          </div>
+          
+          <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; color: #666; font-size: 13px;">
+            <input type="checkbox" id="saveCardCheckbox">
+            <span>Save this card for future purchases</span>
+          </label>
+        </div>
+
+        <!-- Billing Address Section -->
+        <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <h3 style="margin: 0 0 15px 0; font-size: 16px; color: #131921; font-weight: 600;">Billing Address</h3>
+          
+          <label style="cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+            <input type="radio" name="billing_address" value="same" checked>
+            <span style="color: #131921; font-weight: 500;">Same as delivery address</span>
+          </label>
+          
+          <label style="cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+            <input type="radio" name="billing_address" value="different">
+            <span style="color: #131921; font-weight: 500;">Use a different address</span>
+          </label>
+          
+          <div id="billingAddressSelect" style="margin-top: 15px; display: none;">
+            <select id="billingAddressDropdown" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+              <option value="">Select billing address</option>
+              {% for address in all_addresses %}
+                <option value="{{ address.id }}">{{ address.full_name }} - {{ address.street }}, {{ address.city }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Special Instructions -->
+        <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <h3 style="margin: 0 0 15px 0; font-size: 16px; color: #131921; font-weight: 600;">Special Instructions (Optional)</h3>
+          <textarea id="specialInstructions" placeholder="Add any special instructions for your order..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; resize: vertical; min-height: 80px;"></textarea>
+        </div>
+
+        <!-- Security & Protection -->
+        <div style="background-color: #eef7ff; border-left: 4px solid #0066c0; padding: 15px; border-radius: 4px;">
+          <p style="margin: 0; color: #0066c0; font-size: 13px;">
+            <i class="bi bi-shield-check"></i> <strong>Your transactions are secure</strong>
+          </p>
+          <p style="margin: 5px 0 0 0; color: #666; font-size: 12px;">We use industry-standard SSL encryption and PCI DSS compliance for all payments.</p>
+        </div>
+      </div>
+
+      <!-- Sidebar - Order Summary -->
+      <div class="col-lg-4">
+        <div style="background-color: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 20px;">
+          <h3 style="margin: 0 0 20px 0; font-size: 18px; color: #131921; font-weight: 600; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">Order Summary</h3>
+          
+          <div style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+              <span style="color: #666;">Subtotal</span>
+              <span style="color: #131921; font-weight: 500;">₹{{ subtotal }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+              <span style="color: #666;">Tax (GST 18%)</span>
+              <span style="color: #131921; font-weight: 500;">₹{{ tax }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 2px solid #ddd; font-size: 14px; margin-bottom: 15px;">
+              <span style="color: #666;">Delivery Charges</span>
+              <span style="color: #131921; font-weight: 500;">{% if shipping_cost == 0 %}<span style="color: #179952; font-weight: 600;">FREE</span>{% else %}₹{{ shipping_cost }}{% endif %}</span>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; padding: 15px 0; font-size: 18px; font-weight: 700;">
+              <span style="color: #131921;">Total Amount:</span>
+              <span style="color: #b12704;">₹{{ total }}</span>
+            </div>
+          </div>
+
+          <button id="placeOrderBtn" style="width: 100%; padding: 12px; background-color: #ffc220; border: none; border-radius: 4px; color: #131921; font-weight: 600; font-size: 16px; cursor: pointer; margin-bottom: 10px; transition: all 0.3s;" 
+                  onmouseover="this.style.backgroundColor='#f0ad00'; this.style.boxShadow='0 4px 12px rgba(255,194,32,0.3)'"
+                  onmouseout="this.style.backgroundColor='#ffc220'; this.style.boxShadow='none'">
+            <i class="bi bi-lock-fill"></i> Place Order Securely
+          </button>
+          
+          <a href="{% url 'checkout' %}" style="display: block; text-align: center; padding: 10px; color: #0066c0; text-decoration: none; font-size: 14px; border: 1px solid #0066c0; border-radius: 4px; cursor: pointer;">
+            Return to Checkout
+          </a>
+
+          <!-- Estimated Delivery -->
+          <div style="margin-top: 25px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+            <p style="margin: 0; color: #666; font-size: 13px;"><i class="bi bi-truck"></i> <strong>Estimated Delivery:</strong></p>
+            <p style="margin: 5px 0 0 0; color: #131921; font-weight: 600;">{{ estimated_days }} - {{ estimated_days|add:2 }} business days</p>
+          </div>
+
+          <!-- Money Back Guarantee -->
+          <div style="margin-top: 15px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+            <p style="margin: 0; color: #666; font-size: 13px;"><i class="bi bi-arrow-counterclockwise"></i> <strong>30-Day Money Back Guarantee</strong></p>
+            <p style="margin: 5px 0 0 0; color: #131921; font-weight: 500; font-size: 12px;">Not satisfied? Return it within 30 days for a full refund.</p>
+          </div>
+
+          <!-- Secure Badges -->
+          <div style="margin-top: 20px; text-align: center; padding-top: 15px; border-top: 1px solid #ddd;">
+            <p style="margin: 0 0 10px 0; color: #666; font-size: 11px; font-weight: 600;">SECURE CHECKOUT</p>
+            <div style="display: flex; gap: 8px; justify-content: center; font-size: 12px; color: #666;">
+              <span style="display: flex; align-items: center; gap: 3px;"><i class="bi bi-shield-check" style="color: #179952;"></i> SSL Secure</span>
+              <span style="display: flex; align-items: center; gap: 3px;"><i class="bi bi-shield-check" style="color: #179952;"></i> PCI Compliant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block scripts %}
+<script>
+const csrftoken = document.querySelector('[name=csrf-token]').content;
+
+// Toggle card details based on payment method
+document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    const cardDetailsContainer = document.getElementById('cardDetailsContainer');
+    if (this.value === 'credit_card' || this.value === 'debit_card') {
+      cardDetailsContainer.style.display = 'block';
+    } else {
+      cardDetailsContainer.style.display = 'none';
+    }
+  });
+});
+
+// Toggle billing address selection
+document.querySelectorAll('input[name="billing_address"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    const billingAddressSelect = document.getElementById('billingAddressSelect');
+    if (this.value === 'different') {
+      billingAddressSelect.style.display = 'block';
+    } else {
+      billingAddressSelect.style.display = 'none';
+    }
+  });
+});
+
+// Format card number
+document.getElementById('cardNumber')?.addEventListener('input', function(e) {
+  let value = e.target.value.replace(/\s/g, '');
+  let formatted = value.match(/.{1,4}/g)?.join(' ') || value;
+  e.target.value = formatted;
+});
+
+// Format expiry date
+document.getElementById('expiryDate')?.addEventListener('input', function(e) {
+  let value = e.target.value.replace(/\D/g, '');
+  if (value.length >= 2) {
+    value = value.substring(0, 2) + '/' + value.substring(2, 4);
+  }
+  e.target.value = value;
+});
+
+// Format CVV
+document.getElementById('cvv')?.addEventListener('input', function(e) {
+  e.target.value = e.target.value.replace(/\D/g, '');
+});
+
+// Place Order
+document.getElementById('placeOrderBtn').addEventListener('click', async function() {
+  const paymentMethod = document.querySelector('input[name="payment_method"]:checked');
+  
+  if (!paymentMethod) {
+    alert('Please select a payment method');
+    return;
+  }
+  
+  // Validate card details if card payment
+  if (paymentMethod.value === 'credit_card' || paymentMethod.value === 'debit_card') {
+    const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+    const expiryDate = document.getElementById('expiryDate').value;
+    const cvv = document.getElementById('cvv').value;
+    
+    if (!cardNumber || cardNumber.length < 13 || !expiryDate || !cvv) {
+      alert('Please enter valid card details');
+      return;
+    }
+  }
+  
+  this.disabled = true;
+  this.innerHTML = '<i class="bi bi-hourglass-split"></i> Processing...';
+  
+  try {
+    const billingAddressId = document.querySelector('input[name="billing_address"]:checked').value === 'different' 
+      ? document.getElementById('billingAddressDropdown').value 
+      : '{{ shipping_address.id }}';
+    
+    const response = await fetch('{% url "process_payment" %}', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrftoken
+      },
+      body: JSON.stringify({
+        payment_method: paymentMethod.value,
+        shipping_address_id: '{{ shipping_address.id }}',
+        billing_address_id: billingAddressId,
+        card_last_four: document.getElementById('cardNumber')?.value.slice(-4) || '',
+        card_type: paymentMethod.value,
+        special_instructions: document.getElementById('specialInstructions').value,
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.status === 'success') {
+      window.location.href = data.redirect_url;
+    } else {
+      alert('Payment failed: ' + data.message);
+      this.disabled = false;
+      this.innerHTML = '<i class="bi bi-lock-fill"></i> Place Order Securely';
+    }
+  } catch (error) {
+    alert('An error occurred: ' + error.message);
+    this.disabled = false;
+    this.innerHTML = '<i class="bi bi-lock-fill"></i> Place Order Securely';
+  }
+});
+</script>
+{% endblock scripts %}

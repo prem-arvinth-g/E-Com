@@ -1,0 +1,35 @@
+{% extends "./layouts/main.html" %}
+{% load static %}
+
+{% block title %}My Orders - FlashMart{% endblock title %}
+
+{% block content %}
+<div style="padding: 30px 60px;">
+  <h1 style="font-size: 28px; color: #131921; margin-bottom: 20px;">Your Orders</h1>
+
+  {% if orders %}
+    <!-- Real orders display would go here -->
+  {% else %}
+    <p style="color:#555;">You have no completed orders yet. Here are items in your cart (for demo):</p>
+    {% if cart_items %}
+      <div style="margin-top: 20px;">
+        {% for item in cart_items %}
+          <div style="display:flex; gap:15px; padding: 12px 0; border-bottom:1px solid #eee; align-items:center;">
+            <div style="width:100px; height:100px; background:#f5f5f5; display:flex; align-items:center; justify-content:center;">
+              {% if item.product.prodect_image %}
+                <img src="{{ item.product.prodect_image.url }}" alt="{{ item.product.name }}" style="max-width:100%; max-height:100%; object-fit:contain;">
+              {% endif %}
+            </div>
+            <div style="flex:1;">
+              <a href="{% url 'product_detail' item.product.id %}" style="color:#0066c0; text-decoration:none; font-weight:600;">{{ item.product.name }}</a>
+              <div style="color:#666; margin-top:6px;">Qty: {{ item.quantity }} · Vendor: {{ item.product.vendor }}</div>
+              <div style="margin-top:8px; color:#b12704; font-weight:700;">₹{{ item.get_item_total }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+{% endblock content %}

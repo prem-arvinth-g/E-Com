@@ -1,0 +1,249 @@
+{% extends "./layouts/main.html" %}
+{% load static %}
+
+{% block title %}
+FlashMart | Order Confirmation
+{% endblock title %}
+
+{% block content %}
+<div style="background-color: #f5f5f5; min-height: 100vh; padding: 40px 0;">
+  <div style="max-width: 900px; margin: 0 auto; padding: 0 20px;">
+    
+    <!-- Success Message -->
+    <div style="background-color: white; border-radius: 8px; padding: 40px; text-align: center; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <div style="margin-bottom: 20px;">
+        <i class="bi bi-check-circle-fill" style="font-size: 64px; color: #179952;"></i>
+      </div>
+      <h1 style="margin: 0 0 10px 0; font-size: 32px; color: #131921; font-weight: 700;">Order Confirmed!</h1>
+      <p style="margin: 0; color: #666; font-size: 16px;">Thank you for your purchase. Your order has been successfully placed.</p>
+    </div>
+
+    <!-- Order Details Card -->
+    <div style="background-color: white; border-radius: 8px; padding: 30px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 30px; padding-bottom: 30px; border-bottom: 2px solid #f5f5f5;">
+        
+        <div>
+          <p style="margin: 0 0 8px 0; color: #666; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Order Number</p>
+          <p style="margin: 0; font-size: 20px; font-weight: 700; color: #131921;">{{ order.order_id }}</p>
+          <p style="margin: 8px 0 0 0; color: #666; font-size: 12px;">Placed on {{ order.created_at|date:"M d, Y" }}</p>
+        </div>
+
+        <div>
+          <p style="margin: 0 0 8px 0; color: #666; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Order Total</p>
+          <p style="margin: 0; font-size: 20px; font-weight: 700; color: #b12704;">₹{{ order.total_amount }}</p>
+          <p style="margin: 8px 0 0 0; color: #666; font-size: 12px;">Including all taxes and charges</p>
+        </div>
+
+        <div>
+          <p style="margin: 0 0 8px 0; color: #666; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Estimated Delivery</p>
+          <p style="margin: 0; font-size: 20px; font-weight: 700; color: #0066c0;">5-7 Days</p>
+          <p style="margin: 8px 0 0 0; color: #666; font-size: 12px;">Will be delivered to your address</p>
+        </div>
+
+        <div>
+          <p style="margin: 0 0 8px 0; color: #666; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Payment Status</p>
+          <p style="margin: 0; font-size: 20px; font-weight: 700; color: #179952;">
+            {% if order.payment_status == 'completed' %}
+              ✓ Paid
+            {% else %}
+              Pending
+            {% endif %}
+          </p>
+          <p style="margin: 8px 0 0 0; color: #666; font-size: 12px;">{{ order.get_payment_status_display }}</p>
+        </div>
+      </div>
+
+      <!-- What Happens Next -->
+      <div style="background-color: #eef7ff; padding: 20px; border-radius: 4px; margin-bottom: 20px; border-left: 4px solid #0066c0;">
+        <h3 style="margin: 0 0 15px 0; color: #0066c0; font-weight: 600; font-size: 16px;">What Happens Next?</h3>
+        <ol style="margin: 0; padding-left: 20px; color: #666; font-size: 14px; line-height: 1.8;">
+          <li style="margin-bottom: 10px;">
+            <strong>Confirmation:</strong> You will receive an email confirmation shortly with all order details.
+          </li>
+          <li style="margin-bottom: 10px;">
+            <strong>Processing:</strong> Your order will be processed and packed within 1-2 business days.
+          </li>
+          <li style="margin-bottom: 10px;">
+            <strong>Dispatch:</strong> You will receive a tracking number once your order ships.
+          </li>
+          <li>
+            <strong>Delivery:</strong> Your order will arrive within the estimated delivery window.
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Shipping Address -->
+      <div class="col-md-6">
+        <div style="background-color: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">
+            <i class="bi bi-geo-alt-fill" style="font-size: 20px; color: #0066c0;"></i>
+            <h3 style="margin: 0; font-size: 16px; color: #131921; font-weight: 600;">Delivery Address</h3>
+          </div>
+          
+          {% if shipping_address %}
+          <div style="background-color: #f9f9f9; padding: 15px; border-radius: 4px;">
+            <p style="margin: 0; font-weight: 600; color: #131921;">{{ shipping_address.full_name }}</p>
+            <p style="margin: 8px 0 0 0; color: #666; font-size: 14px;">{{ shipping_address.street }}</p>
+            <p style="margin: 5px 0; color: #666; font-size: 14px;">{{ shipping_address.city }}, {{ shipping_address.state }}</p>
+            <p style="margin: 5px 0; color: #666; font-size: 14px;">{{ shipping_address.postal_code }}, {{ shipping_address.country }}</p>
+            <p style="margin: 10px 0 0 0; color: #666; font-size: 14px;">
+              <strong>Phone:</strong> {{ shipping_address.phone }}
+            </p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Billing Address -->
+      <div class="col-md-6">
+        <div style="background-color: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">
+            <i class="bi bi-receipt" style="font-size: 20px; color: #0066c0;"></i>
+            <h3 style="margin: 0; font-size: 16px; color: #131921; font-weight: 600;">Billing Address</h3>
+          </div>
+          
+          {% if billing_address %}
+          <div style="background-color: #f9f9f9; padding: 15px; border-radius: 4px;">
+            <p style="margin: 0; font-weight: 600; color: #131921;">{{ billing_address.full_name }}</p>
+            <p style="margin: 8px 0 0 0; color: #666; font-size: 14px;">{{ billing_address.street }}</p>
+            <p style="margin: 5px 0; color: #666; font-size: 14px;">{{ billing_address.city }}, {{ billing_address.state }}</p>
+            <p style="margin: 5px 0; color: #666; font-size: 14px;">{{ billing_address.postal_code }}, {{ billing_address.country }}</p>
+            <p style="margin: 10px 0 0 0; color: #666; font-size: 14px;">
+              <strong>Phone:</strong> {{ billing_address.phone }}
+            </p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Information -->
+    <div style="background-color: white; border-radius: 8px; padding: 25px; margin-top: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">
+        <i class="bi bi-credit-card-fill" style="font-size: 20px; color: #0066c0;"></i>
+        <h3 style="margin: 0; font-size: 16px; color: #131921; font-weight: 600;">Payment Information</h3>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+        <div>
+          <p style="margin: 0 0 8px 0; color: #666; font-size: 13px;">Payment Method</p>
+          <p style="margin: 0; font-weight: 600; color: #131921;">{{ payment.get_payment_method_display }}</p>
+        </div>
+        
+        <div>
+          <p style="margin: 0 0 8px 0; color: #666; font-size: 13px;">Payment Status</p>
+          <p style="margin: 0; font-weight: 600; color: {% if payment.status == 'completed' %}#179952{% else %}#f0ad00{% endif %};">
+            {% if payment.status == 'completed' %}
+              ✓ Completed
+            {% elif payment.status == 'pending' %}
+              ⏳ Pending
+            {% else %}
+              ✗ Failed
+            {% endif %}
+          </p>
+        </div>
+        
+        {% if payment.transaction_id %}
+        <div>
+          <p style="margin: 0 0 8px 0; color: #666; font-size: 13px;">Transaction ID</p>
+          <p style="margin: 0; font-weight: 600; color: #131921;">{{ payment.transaction_id }}</p>
+        </div>
+        {% endif %}
+        
+        <div>
+          <p style="margin: 0 0 8px 0; color: #666; font-size: 13px;">Amount Paid</p>
+          <p style="margin: 0; font-weight: 600; color: #b12704; font-size: 16px;">₹{{ payment.amount }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Items -->
+    <div style="background-color: white; border-radius: 8px; padding: 25px; margin-top: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <h3 style="margin: 0 0 20px 0; font-size: 16px; color: #131921; font-weight: 600; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">Order Items</h3>
+      
+      {% for item in order_items %}
+      <div style="display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #eee; align-items: flex-start;">
+        <div style="width: 100px; height: 100px; background-color: #f5f5f5; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          {% if item.product.prodect_image %}
+            <img src="{{ item.product.prodect_image.url }}" alt="{{ item.product.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+          {% else %}
+            <i class="bi bi-image" style="font-size: 40px; color: #ccc;"></i>
+          {% endif %}
+        </div>
+        
+        <div style="flex: 1;">
+          <p style="margin: 0; color: #0066c0; font-size: 12px;">{{ item.product.category.name }}</p>
+          <p style="margin: 5px 0; font-weight: 500; color: #131921; font-size: 15px;">{{ item.product.name }}</p>
+          <p style="margin: 5px 0; color: #666; font-size: 13px;">
+            <strong>Price:</strong> ₹{{ item.price_at_purchase }} × <strong>Qty:</strong> {{ item.quantity }}
+          </p>
+          <p style="margin: 5px 0; color: #666; font-size: 13px;">
+            <strong>Seller:</strong> {{ item.product.vendor }}
+          </p>
+        </div>
+        
+        <div style="text-align: right;">
+          <p style="margin: 0; color: #b12704; font-weight: 700; font-size: 18px;">₹{{ item.item_total }}</p>
+          <div style="margin-top: 10px; padding: 6px 12px; background-color: #eef7ff; border-radius: 4px; color: #0066c0; font-size: 12px; font-weight: 500;">
+            In Processing
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Price Summary -->
+    <div style="background-color: white; border-radius: 8px; padding: 25px; margin-top: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <div style="max-width: 400px; margin-left: auto;">
+        <h3 style="margin: 0 0 20px 0; font-size: 16px; color: #131921; font-weight: 600; border-bottom: 2px solid #ffc320; padding-bottom: 15px;">Price Summary</h3>
+        
+        <div style="margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+            <span style="color: #666;">Subtotal</span>
+            <span style="color: #131921;">₹{{ order.subtotal }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+            <span style="color: #666;">Tax (GST 18%)</span>
+            <span style="color: #131921;">₹{{ order.tax }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 2px solid #ddd; font-size: 14px; margin-bottom: 15px;">
+            <span style="color: #666;">Delivery Charges</span>
+            <span style="color: #131921;">₹{{ order.shipping_cost }}</span>
+          </div>
+          
+          <div style="display: flex; justify-content: space-between; padding: 15px 0; font-size: 18px; font-weight: 700;">
+            <span style="color: #131921;">Total Amount:</span>
+            <span style="color: #b12704;">₹{{ order.total_amount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 15px; margin-top: 40px; justify-content: center;">
+      <a href="{% url 'orders' %}" style="padding: 12px 30px; background-color: #0066c0; color: white; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block; transition: all 0.3s;"
+         onmouseover="this.style.backgroundColor='#004b96'; this.style.boxShadow='0 4px 12px rgba(0,102,192,0.3)'"
+         onmouseout="this.style.backgroundColor='#0066c0'; this.style.boxShadow='none'">
+        <i class="bi bi-box-seam"></i> View My Orders
+      </a>
+      
+      <a href="{% url 'home' %}" style="padding: 12px 30px; background-color: #f5f5f5; color: #131921; text-decoration: none; border-radius: 4px; font-weight: 600; display: inline-block; border: 1px solid #ddd; transition: all 0.3s;"
+         onmouseover="this.style.backgroundColor='#e8e8e8'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)'"
+         onmouseout="this.style.backgroundColor='#f5f5f5'; this.style.boxShadow='none'">
+        <i class="bi bi-shop"></i> Continue Shopping
+      </a>
+    </div>
+
+    <!-- Support Message -->
+    <div style="background-color: #f9f9f9; border-radius: 8px; padding: 20px; margin-top: 40px; text-align: center; border-left: 4px solid #179952;">
+      <p style="margin: 0 0 10px 0; color: #131921; font-weight: 600;">Need Help?</p>
+      <p style="margin: 0; color: #666; font-size: 14px;">
+        If you have any questions about your order, please contact our customer support team at <strong>support@flashmart.com</strong> or call <strong>+91-1234567890</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

@@ -1,0 +1,307 @@
+{% extends "./layouts/main.html" %}
+{% load static %}
+
+{% block title %}
+FlashMart | Online Shopping - Best Deals & Offers
+{% endblock title %}
+
+{% block fullwidth %}
+  {%include 'flashmart/inc/slider.html'%}
+{% endblock fullwidth %}
+
+{% block content %}
+<div style="background-color: #ffffff; padding: 0;">
+  
+  <!-- Categories Section -->
+  {% if categories %}
+  <div style="background-color: #ffffff; padding: 30px 60px; border-bottom: 1px solid #eee;">
+    <h2 style="font-size: 24px; font-weight: 600; color: #131921; margin: 0 0 25px 0;">Shop by Category</h2>
+    
+    <div class="row g-3" style="margin-left: 0; margin-right: 0; padding: 0;">
+      {% for category in categories %}
+        <div class="col-6 col-sm-4 col-md-3 col-lg-3" style="padding: 12px;">
+          <a href="{% url 'category_products' category.id %}" style="text-decoration: none;">
+            <div style="background-color: #ffffff; border: 1px solid #ddd; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s ease; height: 100%;" 
+                 onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.12)'; this.style.transform='translateY(-6px)';"
+                 onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)'; this.style.transform='translateY(0)';">
+              
+              <div style="width: 100%; height: 160px; margin-bottom: 16px; background-color: #f5f5f5; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                {% if category.image %}
+                  <img src="{{ category.image.url }}" alt="{{ category.name }}" style="max-width: 90%; max-height: 90%; object-fit: contain;">
+                {% else %}
+                  <i class="bi bi-image" style="font-size: 50px; color: #ccc;"></i>
+                {% endif %}
+              </div>
+
+              <div style="color: #131921; font-weight: 600; font-size: 16px; line-height: 1.4; margin-bottom: 12px;">{{ category.name }}</div>
+              <small style="color: #0066c0; font-size: 13px;">Shop Now <i class="bi bi-chevron-right" style="font-size: 11px;"></i></small>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Trending Products Section -->
+  {% if trending_products %}
+  <div style="background-color: #ffffff; padding: 30px 60px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 25px;">
+      <h2 style="font-size: 24px; font-weight: 600; color: #131921; margin: 0;">
+        <i class="bi bi-fire" style="color: #ff9900; margin-right: 8px;"></i>Trending Products
+      </h2>
+      <span style="background-color: #ff9900; color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;">HOT DEALS</span>
+    </div>
+
+    <div class="row g-3" style="margin-left: 0; margin-right: 0; padding: 0;">
+      {% for product in trending_products %}
+        <div class="col-6 col-sm-4 col-md-3 col-lg-3" style="padding: 12px;">
+          <a href="{% url 'product_detail' product.id %}" style="text-decoration: none;">
+            <div style="background-color: #ffffff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; cursor: pointer; transition: all 0.3s ease; height: 100%; position: relative; display: flex; flex-direction: column;"
+                 onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.12)'; this.style.transform='translateY(-6px)';"
+                 onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)'; this.style.transform='translateY(0)';">
+              
+              <!-- Discount Badge -->
+              {% if product.discount_percentage > 0 %}
+                <div style="position: absolute; top: 12px; right: 12px; background-color: #b12704; color: white; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; z-index: 10;">
+                  -{{ product.discount_percentage }}%
+                </div>
+              {% endif %}
+
+              <!-- Product Image -->
+              <div style="width: 100%; height: 220px; margin-bottom: 14px; background-color: #f5f5f5; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                {% if product.prodect_image %}
+                  <img src="{{ product.prodect_image.url }}" alt="{{ product.name }}" style="max-width: 95%; max-height: 95%; object-fit: contain;">
+                {% else %}
+                  <i class="bi bi-image" style="font-size: 50px; color: #ccc;"></i>
+                {% endif %}
+              </div>
+
+              <!-- Product Name -->
+              <div style="color: #131921; font-size: 14px; font-weight: 500; margin-bottom: 8px; line-height: 1.5; height: auto; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; flex-grow: 1;">
+                {{ product.name }}
+              </div>
+
+              <!-- Rating -->
+              <div style="margin-bottom: 10px;">
+                <div style="color: #ffc107; font-size: 12px;">
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-half"></i>
+                  <span style="color: #666; margin-left: 6px;">(128)</span>
+                </div>
+              </div>
+
+              <!-- Price -->
+              <div style="margin-bottom: 12px;">
+                <div style="color: #b12704; font-weight: 700; font-size: 16px;">₹{{ product.selling_prize }}</div>
+                <div style="color: #999; font-size: 12px; text-decoration: line-through;">₹{{ product.original_prize }}</div>
+              </div>
+
+              <!-- Add to Cart Button -->
+              <button onclick="addToCartAjax(event, {{ product.id }})" style="width: 100%; padding: 10px; background-color: #ffd814; color: #131921; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; margin-top: auto;">
+                <i class="bi bi-cart-plus"></i> Add to Cart
+              </button>
+
+              <!-- Stock Status -->
+              <small style="display: block; margin-top: 8px; color: {% if product.quantity > 10 %}#067d62{% else %}#b12704{% endif %}; font-size: 11px; font-weight: 600; text-align: center;">
+                {% if product.quantity > 10 %}
+                  Only {{ product.quantity }} left
+                {% else %}
+                  Only {{ product.quantity }} left - Order soon!
+                {% endif %}
+              </small>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% if products %}
+  <div style="background-color: #ffffff; padding: 30px 60px; border-top: 1px solid #eee;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 25px;">
+      <h2 style="font-size: 24px; font-weight: 600; color: #131921; margin: 0;">All Products</h2>
+    </div>
+
+    <div class="row g-3" style="margin-left: 0; margin-right: 0; padding: 0;">
+      {% for product in products %}
+        <div class="col-6 col-sm-4 col-md-3 col-lg-3" style="padding: 12px;">
+          <a href="{% url 'product_detail' product.id %}" style="text-decoration: none;">
+            <div style="background-color: #ffffff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; cursor: pointer; transition: all 0.3s ease; height: 100%; position: relative; display: flex; flex-direction: column;"
+                 onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.12)'; this.style.transform='translateY(-6px)';"
+                 onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)'; this.style.transform='translateY(0)';">
+
+              {% if product.discount_percentage > 0 %}
+                <div style="position: absolute; top: 12px; right: 12px; background-color: #b12704; color: white; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; z-index: 10;">
+                  -{{ product.discount_percentage }}%
+                </div>
+              {% endif %}
+
+              <div style="width: 100%; height: 220px; margin-bottom: 14px; background-color: #f5f5f5; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                {% if product.prodect_image %}
+                  <img src="{{ product.prodect_image.url }}" alt="{{ product.name }}" style="max-width: 95%; max-height: 95%; object-fit: contain;">
+                {% else %}
+                  <i class="bi bi-image" style="font-size: 50px; color: #ccc;"></i>
+                {% endif %}
+              </div>
+
+              <div style="color: #131921; font-size: 14px; font-weight: 500; margin-bottom: 8px; line-height: 1.5; height: auto; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; flex-grow: 1;">
+                {{ product.name }}
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <div style="color: #b12704; font-weight: 700; font-size: 16px;">₹{{ product.selling_prize }}</div>
+                <div style="color: #999; font-size: 12px; text-decoration: line-through;">₹{{ product.original_prize }}</div>
+              </div>
+
+              <button onclick="addToCartAjax(event, {{ product.id }})" style="width: 100%; padding: 10px; background-color: #ffd814; color: #131921; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; margin-top: auto;">
+                <i class="bi bi-cart-plus"></i> Add to Cart
+              </button>
+
+              <small style="display: block; margin-top: 8px; color: {% if product.quantity > 10 %}#067d62{% else %}#b12704{% endif %}; font-size: 11px; font-weight: 600; text-align: center;">
+                {% if product.quantity > 10 %}
+                  Only {{ product.quantity }} left
+                {% else %}
+                  Only {{ product.quantity }} left - Order soon!
+                {% endif %}
+              </small>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Toast Notification -->
+<div id="toastContainer" style="position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 400px;"></div>
+
+<style>
+  .col-lg-3 {
+    flex: 0 0 calc(25% - 12px);
+  }
+
+  @media (max-width: 1199px) {
+    .col-lg-3 {
+      flex: 0 0 calc(33.333% - 12px);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .col-lg-3 {
+      flex: 0 0 calc(50% - 12px);
+    }
+    
+    div[style*="padding: 30px 60px"] {
+      padding: 20px 12px !important;
+    }
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(400px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideOutRight {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(400px);
+    }
+  }
+
+  .toast {
+    animation: slideInRight 0.3s ease-out;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .toast.success {
+    background-color: #067d62;
+    color: white;
+    border-left: 4px solid #0a5f4f;
+  }
+
+  .toast.error {
+    background-color: #b12704;
+    color: white;
+    border-left: 4px solid #8b1d00;
+  }
+
+  .toast.remove {
+    animation: slideOutRight 0.3s ease-out forwards;
+  }
+
+  button[type="submit"]:hover {
+    background-color: #ffb800 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+</style>
+
+<script>
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'}"></i>
+        <span>${message}</span>
+      </div>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.classList.add('remove');
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+  function addToCartAjax(event, productId) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const formData = new FormData();
+    formData.append('quantity', 1);
+    const csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+    formData.append('csrfmiddlewaretoken', csrf);
+    
+    fetch(`/add-to-cart/${productId}/`, {
+      method: 'POST',
+      body: formData,
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === 'success') {
+        showToast(data.message, 'success');
+      } else {
+        showToast(data.message, 'error');
+      }
+    })
+    .catch(error => {
+      showToast('Error adding to cart', 'error');
+      console.error('Error:', error);
+    });
+  }
+</script>
+{% endblock content %}

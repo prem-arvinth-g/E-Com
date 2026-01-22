@@ -1,0 +1,227 @@
+{% extends "./layouts/main.html" %}
+{% load static %}
+
+{% block title %}
+FlashMart | Shopping Cart
+{% endblock title %}
+
+{% block content %}
+<div style="background-color: #ffffff; min-height: 100vh;">
+  <div style="padding: 30px 60px; max-width: 100%;">
+    
+    <nav aria-label="breadcrumb" style="margin-bottom: 24px;">
+      <ol class="breadcrumb" style="background-color: transparent; padding: 0; margin-bottom: 0;">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" style="color: #0066c0; text-decoration: none;">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Shopping Cart</li>
+      </ol>
+    </nav>
+
+    <h1 style="font-size: 28px; font-weight: 500; color: #131921; margin-bottom: 20px;">Shopping Cart</h1>
+
+    {% if cart_items %}
+    <div class="row g-4">
+      <div class="col-lg-9">
+        <div style="background-color: #ffffff; border: 1px solid #ddd; border-radius: 4px; padding: 20px;">
+          <div style="border-bottom: 2px solid #ddd; padding-bottom: 15px; margin-bottom: 15px;">
+            <span style="font-size: 13px; color: #666;">Price</span>
+            <span style="float: right; font-size: 13px; color: #666;">Quantity</span>
+          </div>
+
+          {% for item in cart_items %}
+          <div style="display: flex; gap: 15px; padding: 20px 0; border-bottom: 1px solid #eee; align-items: flex-start;">
+            <div style="width: 150px; height: 150px; background-color: #f5f5f5; border-radius: 4px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+              {% if item.product.prodect_image %}
+                <img src="{{ item.product.prodect_image.url }}" alt="{{ item.product.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+              {% else %}
+                <i class="bi bi-image" style="font-size: 50px; color: #ccc;"></i>
+              {% endif %}
+            </div>
+
+            <!-- Product Details -->
+            <div style="flex: 1; display: flex; justify-content: space-between; align-items: flex-start;">
+              <div style="flex: 1;">
+                <!-- Category -->
+                <small style="color: #666;">{{ item.product.category.name }}</small>
+                
+                <!-- Product Name -->
+                <a href="{% url 'product_detail' item.product.id %}" style="display: block; color: #0066c0; text-decoration: none; margin: 5px 0; font-size: 16px; font-weight: 500;">
+                  {{ item.product.name }}
+                </a>
+
+                <!-- Product Specs -->
+                <small style="color: #666; display: block; margin: 10px 0;">
+                  <strong>Vendor:</strong> {{ item.product.vendor }}
+                </small>
+
+                <!-- Price Info -->
+                <div style="margin-top: 10px; margin-bottom: 15px;">
+                  <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="color: #b12704; font-weight: 700; font-size: 18px;">₹{{ item.product.selling_prize }}</span>
+                    <span style="color: #999; text-decoration: line-through; font-size: 14px;">₹{{ item.product.original_prize }}</span>
+                    {% if item.product.discount_percentage > 0 %}
+                      <span style="background-color: #b12704; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600;">
+                        -{{ item.product.discount_percentage }}%
+                      </span>
+                    {% endif %}
+                  </div>
+                  <small style="color: #666; display: block; margin-top: 5px;">Item Total: <strong style="color: #b12704;">₹{{ item.get_item_total }}</strong></small>
+                </div>
+
+                <!-- Remove Button -->
+                <a href="{% url 'remove_from_cart' item.id %}" style="color: #c45500; text-decoration: none; font-size: 13px;">
+                  <i class="bi bi-trash"></i> Delete from Cart
+                </a>
+              </div>
+
+              <!-- Quantity Control -->
+              <div style="width: 130px; text-align: right;">
+                <form method="POST" action="{% url 'update_cart' item.id %}" style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+                  {% csrf_token %}
+                  <div style="display: flex; border: 1px solid #ddd; border-radius: 4px;">
+                    <button type="button" onclick="decreaseQty(this)" style="width: 35px; height: 35px; border: none; background-color: #f5f5f5; cursor: pointer; font-size: 16px;">−</button>
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.quantity }}" style="width: 45px; text-align: center; border: none; font-weight: 500;" readonly>
+                    <button type="button" onclick="increaseQty(this)" style="width: 35px; height: 35px; border: none; background-color: #f5f5f5; cursor: pointer; font-size: 16px;">+</button>
+                  </div>
+                  <button type="submit" style="padding: 6px 10px; background-color: transparent; border: 1px solid #ddd; color: #0066c0; border-radius: 4px; cursor: pointer; font-size: 12px;">Update</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Subtotal Card -->
+        <div style="background-color: #f5f5f5; padding: 20px; border-radius: 4px; margin-top: 20px; text-align: right;">
+          <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ddd;">
+            <span style="color: #666;">Subtotal ({{ total_items }} item{% if total_items != 1 %}s{% endif %}):</span>
+            <span style="color: #131921; font-weight: 600;">₹{{ total_price }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ddd;">
+            <span style="color: #666;">Shipping:</span>
+            <span style="color: #067d62; font-weight: 600;">FREE</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 15px 0; margin-top: 10px;">
+            <span style="color: #131921; font-size: 18px; font-weight: 600;">Order Total:</span>
+            <span style="color: #b12704; font-size: 18px; font-weight: 700;">₹{{ total_price }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary Sidebar -->
+      <div class="col-lg-3">
+        <!-- Checkout Box -->
+        <div style="background-color: #ffffff; border: 1px solid #ddd; border-radius: 4px; padding: 20px; position: sticky; top: 20px;">
+          <h3 style="font-size: 16px; font-weight: 600; color: #131921; margin-bottom: 20px;">Order Summary</h3>
+
+          <div style="background-color: #f5f5f5; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+              <span style="color: #666;">Items ({{ total_items }}):</span>
+              <span style="color: #131921; font-weight: 600;">₹{{ total_price }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+              <span style="color: #666;">Shipping:</span>
+              <span style="color: #067d62; font-weight: 600;">FREE</span>
+            </div>
+            <div style="border-top: 1px solid #ddd; padding-top: 10px; margin-top: 10px; display: flex; justify-content: space-between;">
+              <span style="color: #131921; font-weight: 600;">Total:</span>
+              <span style="color: #b12704; font-weight: 700; font-size: 16px;">₹{{ total_price }}</span>
+            </div>
+          </div>
+
+          <button style="width: 100%; padding: 12px; background-color: #ff9900; color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; margin-bottom: 10px; font-size: 16px;">
+            <i class="bi bi-lightning-fill"></i> Proceed to Checkout
+          </button>
+
+          <button style="width: 100%; padding: 12px; background-color: #ffffff; color: #131921; border: 1px solid #ddd; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 14px;">
+            <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;">Continue Shopping</a>
+          </button>
+
+          <!-- Security Info -->
+          <div style="background-color: #f5f5f5; padding: 15px; border-radius: 4px; margin-top: 20px;">
+            <small style="color: #666;">
+              <i class="bi bi-shield-check" style="color: #0066c0; margin-right: 8px;"></i>
+              Secure transaction with SSL encryption
+            </small>
+          </div>
+        </div>
+
+        <!-- Savings Info -->
+        <div style="background-color: #ffffff; border: 1px solid #ddd; border-radius: 4px; padding: 20px; margin-top: 20px;">
+          <h4 style="font-weight: 600; color: #131921; margin-bottom: 15px; font-size: 14px;">
+            <i class="bi bi-gift" style="color: #ff9900; margin-right: 8px;"></i>You're Saving
+          </h4>
+          <div style="color: #067d62; font-size: 18px; font-weight: 700;">
+            ₹{{ total_price|stringformat:".0f" }}
+          </div>
+          <small style="color: #666;">on this order</small>
+        </div>
+
+        <!-- Checkout Button -->
+        <a href="{% url 'checkout' %}" style="display: block; width: 100%; text-align: center; padding: 12px; background-color: #ffc220; border: none; border-radius: 4px; color: #131921; text-decoration: none; font-weight: 600; font-size: 16px; cursor: pointer; margin-top: 20px; transition: all 0.3s; box-sizing: border-box;"
+           onmouseover="this.style.backgroundColor='#f0ad00'; this.style.boxShadow='0 4px 12px rgba(255,194,32,0.3)'"
+           onmouseout="this.style.backgroundColor='#ffc220'; this.style.boxShadow='none'">
+          <i class="bi bi-lock-fill"></i> Proceed to Checkout
+        </a>
+
+        <!-- Continue Shopping -->
+        <a href="{% url 'home' %}" style="display: block; width: 100%; text-align: center; padding: 10px; color: #0066c0; text-decoration: none; border: 1px solid #0066c0; border-radius: 4px; cursor: pointer; margin-top: 10px; font-size: 14px; transition: all 0.3s; box-sizing: border-box; background-color: transparent;"
+           onmouseover="this.style.backgroundColor='#eef7ff'"
+           onmouseout="this.style.backgroundColor='transparent'">
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div style="background-color: #ffffff; border: 1px solid #ddd; border-radius: 4px; padding: 60px 20px; text-align: center;">
+      <i class="bi bi-cart-x" style="font-size: 80px; color: #ccc; display: block; margin-bottom: 20px;"></i>
+      <h2 style="color: #131921; font-size: 24px; font-weight: 500; margin-bottom: 10px;">Your cart is empty</h2>
+      <p style="color: #666; margin-bottom: 30px;">Looks like you haven't added anything to your cart yet.</p>
+      
+      <a href="{% url 'home' %}" style="display: inline-block; padding: 12px 30px; background-color: #ffd814; color: #131921; border: none; border-radius: 4px; text-decoration: none; font-weight: 600; cursor: pointer;">
+        <i class="bi bi-shop"></i> Continue Shopping
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+  }
+</style>
+
+<script>
+  function increaseQty(button) {
+    const input = button.parentElement.querySelector('input[type="number"]');
+    const maxQty = parseInt(input.max);
+    let currentQty = parseInt(input.value);
+    
+    if (currentQty < maxQty) {
+      input.value = currentQty + 1;
+    }
+  }
+
+  function decreaseQty(button) {
+    const input = button.parentElement.querySelector('input[type="number"]');
+    let currentQty = parseInt(input.value);
+    
+    if (currentQty > 1) {
+      input.value = currentQty - 1;
+    }
+  }
+</script>
+{% endblock content %}
+

@@ -1,0 +1,63 @@
+{% load static %}
+
+<div class="slider-wrapper">
+
+  <div id="carouselExampleDark"
+       class="carousel slide"
+       data-bs-ride="carousel">
+
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="0" class="active"></button>
+      <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="1"></button>
+      <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="2"></button>
+      <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="3"></button>
+    </div>
+
+    <div class="carousel-inner">
+
+      <div class="carousel-item active" data-bs-interval="5000">
+        <img src="{% static 'slider/Fashion.jpg' %}" alt="Fashion">
+        <div class="carousel-caption d-none d-md-block">
+          <h5>View Beauty related products</h5>
+        </div>
+      </div>
+
+      <div class="carousel-item" data-bs-interval="5000">
+        <img src="{% static 'slider/Electronics.jpg' %}" alt="Electronics">
+        <div class="carousel-caption d-none d-md-block">
+          <h5>Electronics for your needs</h5>
+        </div>
+      </div>
+
+      <div class="carousel-item" data-bs-interval="5000">
+        <img src="{% static 'slider/Books.jpg' %}" alt="Books">
+        <div class="carousel-caption d-none d-md-block">
+          <h5>Seek Knowledge</h5>
+        </div>
+      </div>
+
+      <div class="carousel-item" data-bs-interval="5000">
+        <img src="{% static 'slider/Bags.jpg' %}" alt="Bags">
+        <div class="carousel-caption d-none d-md-block">
+          <h5>Explore Variety of Bags</h5>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="carousel-control-prev" type="button"
+            data-bs-target="#carouselExampleDark" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+
+    <button class="carousel-control-next" type="button"
+            data-bs-target="#carouselExampleDark" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+
+  </div>
+
+  <!-- AMAZON-STYLE FADE -->
+  <div class="slider-fade"></div>
+
+</div>

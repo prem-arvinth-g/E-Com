@@ -1,0 +1,347 @@
+{% extends "./layouts/main.html" %}
+{% load static %}
+
+{% block title %}
+FlashMart | Checkout
+{% endblock title %}
+
+{% block content %}
+<div style="background-color: #f5f5f5; min-height: 100vh; padding: 30px 0;">
+  <div style="max-width: 1400px; margin: 0 auto; padding: 0 20px;">
+    
+    <!-- Progress Bar -->
+    <div style="margin-bottom: 40px;">
+      <div style="display: flex; gap: 0; align-items: center; justify-content: space-between; max-width: 600px;">
+        <div style="display: flex; align-items: center; flex: 1;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #0066c0; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;">1</div>
+          <div style="flex: 1; height: 2px; background-color: #0066c0; margin: 0 10px;"></div>
+        </div>
+        <div style="display: flex; align-items: center; flex: 1;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #0066c0; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;">2</div>
+          <div style="flex: 1; height: 2px; background-color: #ccc; margin: 0 10px;"></div>
+        </div>
+        <div style="display: flex; align-items: center; flex: 1;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #ccc; color: #666; display: flex; align-items: center; justify-content: center; font-weight: 700;">3</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0; align-items: center; justify-content: space-between; max-width: 600px; margin-top: 10px; font-size: 12px; color: #666;">
+        <span><strong style="color: #0066c0;">Checkout</strong></span>
+        <span><strong style="color: #0066c0;">Delivery</strong></span>
+        <span>Payment</span>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Main Content -->
+      <div class="col-lg-8">
+        
+        <!-- Shipping Address Section -->
+        <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">
+            <i class="bi bi-geo-alt-fill" style="font-size: 24px; color: #0066c0;"></i>
+            <h2 style="margin: 0; font-size: 20px; color: #131921; font-weight: 600;">Shipping Address</h2>
+          </div>
+          
+          <div id="addressesContainer" style="margin-bottom: 20px;">
+            {% if shipping_addresses %}
+              {% for address in shipping_addresses %}
+              <label style="cursor: pointer; display: block; padding: 15px; border: 2px solid #ddd; border-radius: 4px; margin-bottom: 10px; transition: all 0.3s;" 
+                     onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                     onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+                <input type="radio" name="shipping_address" value="{{ address.id }}" {% if address.is_default %}checked{% endif %} style="margin-right: 10px; cursor: pointer;">
+                <strong style="color: #131921;">{{ address.full_name }}</strong>
+                <p style="margin: 8px 0 0 0; color: #666; font-size: 14px;">{{ address.street }}, {{ address.city }}, {{ address.state }} {{ address.postal_code }}</p>
+                <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">Phone: {{ address.phone }}</p>
+              </label>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <!-- Add New Address Form -->
+          <button id="addAddressBtn" style="color: #0066c0; background-color: transparent; border: 2px solid #0066c0; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: 500; margin-bottom: 15px;" 
+                  onmouseover="this.style.backgroundColor='#eef7ff'"
+                  onmouseout="this.style.backgroundColor='transparent'">
+            <i class="bi bi-plus-circle"></i> Add New Address
+          </button>
+
+          <div id="newAddressForm" style="display: none; border: 2px solid #ddd; padding: 20px; border-radius: 4px; background-color: #f9f9f9;">
+            <h4 style="margin: 0 0 15px 0; color: #131921;">Add New Shipping Address</h4>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+              <div>
+                <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">Full Name *</label>
+                <input type="text" id="newFullName" placeholder="Enter your full name" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">Phone Number *</label>
+                <input type="text" id="newPhone" placeholder="10-digit mobile number" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+              </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+              <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">Street Address *</label>
+              <input type="text" id="newStreet" placeholder="House No., Building Name" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; margin-bottom: 10px;">
+              <input type="text" id="newStreet2" placeholder="Road name, Area, Colony" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+              <div>
+                <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">City/District *</label>
+                <input type="text" id="newCity" placeholder="City" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">State *</label>
+                <input type="text" id="newState" placeholder="State" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+              </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+              <label style="display: block; margin-bottom: 5px; color: #131921; font-weight: 500; font-size: 14px;">Postal Code *</label>
+              <input type="text" id="newPostalCode" placeholder="6-digit postal code" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+            </div>
+
+            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; margin-bottom: 15px; color: #666; font-size: 14px;">
+              <input type="checkbox" id="newIsDefault">
+              <span>Set as default address</span>
+            </label>
+
+            <div style="display: flex; gap: 10px;">
+              <button id="saveAddressBtn" style="flex: 1; padding: 10px; background-color: #0066c0; border: none; color: white; border-radius: 4px; cursor: pointer; font-weight: 500;" 
+                      onmouseover="this.style.backgroundColor='#004b96'"
+                      onmouseout="this.style.backgroundColor='#0066c0'">
+                Save Address
+              </button>
+              <button id="cancelAddressBtn" style="flex: 1; padding: 10px; background-color: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; font-weight: 500; color: #666;">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipping Method Section -->
+        <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">
+            <i class="bi bi-truck" style="font-size: 24px; color: #0066c0;"></i>
+            <h2 style="margin: 0; font-size: 20px; color: #131921; font-weight: 600;">Shipping Method</h2>
+          </div>
+          
+          <label style="cursor: pointer; display: block; padding: 15px; border: 2px solid #0066c0; border-radius: 4px; margin-bottom: 10px; background-color: #eef7ff;">
+            <input type="radio" name="shipping_method" value="Standard Delivery" checked style="margin-right: 10px; cursor: pointer;">
+            <strong style="color: #131921;">Standard Delivery</strong>
+            <p style="margin: 5px 0 0 0; color: #666; font-size: 13px;">
+              {% if subtotal >= 500 %}
+                <span style="color: #179952; font-weight: 600;"><i class="bi bi-check-circle-fill"></i> FREE</span>
+              {% else %}
+                ₹50
+              {% endif %}
+              • 5-7 business days
+            </p>
+          </label>
+          
+          <label style="cursor: pointer; display: block; padding: 15px; border: 2px solid #ddd; border-radius: 4px; margin-bottom: 10px; transition: all 0.3s;" 
+                 onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                 onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+            <input type="radio" name="shipping_method" value="Express Delivery" style="margin-right: 10px; cursor: pointer;">
+            <strong style="color: #131921;">Express Delivery</strong>
+            <p style="margin: 5px 0 0 0; color: #666; font-size: 13px;">₹100 • 2-3 business days</p>
+          </label>
+
+          <label style="cursor: pointer; display: block; padding: 15px; border: 2px solid #ddd; border-radius: 4px; transition: all 0.3s;" 
+                 onmouseover="this.style.borderColor='#0066c0'; this.style.boxShadow='0 2px 8px rgba(0,102,192,0.1)'"
+                 onmouseout="this.style.borderColor='#ddd'; this.style.boxShadow='none'">
+            <input type="radio" name="shipping_method" value="Same-Day Delivery" style="margin-right: 10px; cursor: pointer;">
+            <strong style="color: #131921;">Same-Day Delivery</strong>
+            <p style="margin: 5px 0 0 0; color: #666; font-size: 13px;">₹200 • Within 24 hours (Available in select cities)</p>
+          </label>
+        </div>
+
+        <!-- Order Summary Preview -->
+        <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          <h3 style="margin: 0 0 15px 0; font-size: 18px; color: #131921; font-weight: 600; border-bottom: 2px solid #ffc320; padding-bottom: 15px;">Order Summary</h3>
+          
+          {% for item in cart_items %}
+          <div style="display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #eee; align-items: center;">
+            <div style="width: 80px; height: 80px; background-color: #f5f5f5; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+              {% if item.product.prodect_image %}
+                <img src="{{ item.product.prodect_image.url }}" alt="{{ item.product.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+              {% endif %}
+            </div>
+            
+            <div style="flex: 1;">
+              <p style="margin: 0; font-weight: 500; color: #131921;">{{ item.product.name }}</p>
+              <p style="margin: 5px 0; color: #666; font-size: 13px;">Qty: {{ item.quantity }} × ₹{{ item.product.selling_prize }}</p>
+            </div>
+            
+            <div style="text-align: right;">
+              <p style="margin: 0; color: #b12704; font-weight: 700; font-size: 16px;">₹{{ item.get_item_total }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Sidebar - Order Summary -->
+      <div class="col-lg-4">
+        <div style="background-color: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 20px;">
+          <h3 style="margin: 0 0 20px 0; font-size: 18px; color: #131921; font-weight: 600; border-bottom: 2px solid #ffc220; padding-bottom: 15px;">Price Summary</h3>
+          
+          <div style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+              <span style="color: #666;">Subtotal</span>
+              <span style="color: #131921;">₹{{ subtotal }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px;">
+              <span style="color: #666;">Tax (GST 18%)</span>
+              <span style="color: #131921;">₹{{ tax }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 2px solid #ddd; font-size: 14px; margin-bottom: 15px;">
+              <span style="color: #666;">Delivery Charges</span>
+              <span id="deliveryCharges" style="color: #131921;">
+                {% if shipping_cost == 0 %}
+                  <span style="color: #179952; font-weight: 600;">FREE</span>
+                {% else %}
+                  ₹{{ shipping_cost }}
+                {% endif %}
+              </span>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; padding: 15px 0; font-size: 18px; font-weight: 700;">
+              <span style="color: #131921;">Total Amount:</span>
+              <span id="totalAmount" style="color: #b12704;">₹{{ total }}</span>
+            </div>
+          </div>
+
+          <form id="checkoutForm" method="POST" action="{% url 'save_checkout_data' %}" style="display: none;">
+            {% csrf_token %}
+            <input type="hidden" name="shipping_address_id" id="shippingAddressInput">
+            <input type="hidden" name="billing_address_id" id="billingAddressInput">
+            <input type="hidden" name="shipping_method" id="shippingMethodInput">
+            <input type="hidden" name="shipping_cost" id="shippingCostInput">
+          </form>
+
+          <button id="continuePaymentBtn" style="width: 100%; padding: 12px; background-color: #ffc220; border: none; border-radius: 4px; color: #131921; font-weight: 600; font-size: 16px; cursor: pointer; margin-bottom: 10px; transition: all 0.3s;" 
+                  onmouseover="this.style.backgroundColor='#f0ad00'; this.style.boxShadow='0 4px 12px rgba(255,194,32,0.3)'"
+                  onmouseout="this.style.backgroundColor='#ffc220'; this.style.boxShadow='none'">
+            Continue to Payment
+          </button>
+          
+          <a href="{% url 'cart' %}" style="display: block; text-align: center; padding: 10px; color: #0066c0; text-decoration: none; font-size: 14px; border: 1px solid #0066c0; border-radius: 4px; cursor: pointer;">
+            Return to Cart
+          </a>
+
+          <!-- Offers -->
+          <div style="margin-top: 25px; padding: 15px; background-color: #f5f5f5; border-radius: 4px; border-left: 4px solid #ffc220;">
+            <p style="margin: 0; color: #666; font-size: 13px;"><i class="bi bi-tag-fill"></i> <strong>Available Offers:</strong></p>
+            <p style="margin: 8px 0 0 0; color: #131921; font-weight: 500; font-size: 12px;">Get 5% extra off with coupon code: FIRST5</p>
+          </div>
+
+          <!-- Trust Badges -->
+          <div style="margin-top: 15px; padding: 15px; background-color: #eef7ff; border-radius: 4px;">
+            <p style="margin: 0 0 10px 0; color: #0066c0; font-size: 13px; font-weight: 600;">
+              <i class="bi bi-shield-check"></i> 100% SAFE & SECURE
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #666;">
+              <span><i class="bi bi-check-circle-fill" style="color: #179952;"></i> Free Returns</span>
+              <span><i class="bi bi-check-circle-fill" style="color: #179952;"></i> 30-Day Money Back</span>
+              <span><i class="bi bi-check-circle-fill" style="color: #179952;"></i> Authentic Products</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block scripts %}
+<script>
+const csrftoken = document.querySelector('[name=csrf-token]').content;
+
+// Toggle address form
+document.getElementById('addAddressBtn').addEventListener('click', function() {
+  const form = document.getElementById('newAddressForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+});
+
+document.getElementById('cancelAddressBtn').addEventListener('click', function() {
+  document.getElementById('newAddressForm').style.display = 'none';
+});
+
+// Save new address
+document.getElementById('saveAddressBtn').addEventListener('click', async function() {
+  const street = (document.getElementById('newStreet').value + ' ' + document.getElementById('newStreet2').value).trim();
+  
+  if (!street || !document.getElementById('newCity').value || !document.getElementById('newState').value || !document.getElementById('newPostalCode').value || !document.getElementById('newFullName').value || !document.getElementById('newPhone').value) {
+    alert('Please fill in all required fields');
+    return;
+  }
+  
+  const formData = new FormData();
+  formData.append('address_type', 'shipping');
+  formData.append('full_name', document.getElementById('newFullName').value);
+  formData.append('phone', document.getElementById('newPhone').value);
+  formData.append('street', street);
+  formData.append('city', document.getElementById('newCity').value);
+  formData.append('state', document.getElementById('newState').value);
+  formData.append('postal_code', document.getElementById('newPostalCode').value);
+  formData.append('country', 'India');
+  
+  try {
+    const response = await fetch('{% url "add_address" %}', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrftoken},
+      body: formData
+    });
+    
+    const data = await response.json();
+    if (data.status === 'success') {
+      alert('Address added successfully!');
+      location.reload();
+    } else {
+      alert('Error: ' + data.message);
+    }
+  } catch (error) {
+    alert('Error adding address: ' + error.message);
+  }
+});
+
+// Update price based on shipping method
+document.querySelectorAll('input[name="shipping_method"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    let shippingCost = 0;
+    if (this.value === 'Standard Delivery') {
+      shippingCost = {{ shipping_cost }};
+    } else if (this.value === 'Express Delivery') {
+      shippingCost = 100;
+    } else if (this.value === 'Same-Day Delivery') {
+      shippingCost = 200;
+    }
+    
+    const subtotal = {{ subtotal }};
+    const tax = {{ tax }};
+    const total = subtotal + tax + shippingCost;
+    
+    document.getElementById('totalAmount').innerText = '₹' + total;
+    document.getElementById('deliveryCharges').innerText = shippingCost === 0 ? '₹0' : '₹' + shippingCost;
+    document.getElementById('shippingCostInput').value = shippingCost;
+  });
+});
+
+// Continue to payment
+document.getElementById('continuePaymentBtn').addEventListener('click', function() {
+  const shippingAddress = document.querySelector('input[name="shipping_address"]:checked');
+  
+  if (!shippingAddress) {
+    alert('Please select a shipping address');
+    return;
+  }
+  
+  document.getElementById('shippingAddressInput').value = shippingAddress.value;
+  document.getElementById('shippingMethodInput').value = document.querySelector('input[name="shipping_method"]:checked').value;
+  document.getElementById('shippingCostInput').value = document.querySelector('input[name="shipping_method"]:checked').value === 'Standard Delivery' ? {{ shipping_cost }} : (document.querySelector('input[name="shipping_method"]:checked').value === 'Express Delivery' ? 100 : 200);
+  
+  document.getElementById('checkoutForm').submit();
+});
+</script>
+{% endblock scripts %}
